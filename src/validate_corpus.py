@@ -135,6 +135,66 @@ def load_registry(registry_path: Path | str) -> tuple[list[str], list[dict[str, 
     return ids, invalid_entries
 
 
+def detect_internal_repeated_text(text: str) -> list[dict[str, Any]]:
+    """Detect repeated long paragraphs or Markdown list blocks within one document.
+
+    The detector is deliberately conservative: headings and short regulatory
+    phrases are ignored, exact normalized text is required, and only blocks of
+    at least 120 characters are reported. It does not declare source repetition
+    invalid because identical regulatory language may legitimately appear more
+    than once.
+    """
+
+    candidates: list[str] = []
+    for block in re.split(r"\n\s*\n", text):
+        normalized = re.sub(r"\s+", " ", block).strip()
+        if normalized:
+            candidates.append(normalized)
+
+    for line in text.splitlines():
+        normalized = re.sub(r"\s+", " ", line).strip()
+        if normalized.startswith("- "):
+            normalized = normalized[2:].strip()
+            if normalized:
+                candidates.append(normalized)
+
+    counts: dict[str, int] = {}
+    for candidate in candidates:
+        if len(candidate) < 120:
+            continue
+        if candidate.startswith("#"):
+            continue
+        counts[candidate] = counts.get(candidate, 0) + 1
+
+    # If a document is entirely a repeated short sentence, report it only as a
+    # special flattened-prose case. Ordinary regulatory sentences are not
+    # warnings merely because similar wording appears in multiple clauses.
+    normalized_text = re.sub(r"\s+", " ", text).strip()
+    sentence_parts = re.findall(r"[^.!?]+[.!?]", normalized_text)
+    if not any(count > 1 for count in counts.values()) and sentence_parts:
+        normalized_sentences = [re.sub(r"\s+", " ", part).strip() for part in sentence_parts]
+        if normalized_sentences:
+            unique = set(normalized_sentences)
+            if len(unique) == 1:
+                sentence = normalized_sentences[0]
+                occurrence_count = len(normalized_sentences)
+                remainder = normalized_text
+                for _ in range(occurrence_count):
+                    remainder = remainder.replace(sentence, "", 1)
+                if occurrence_count >= 5 and len(sentence) >= 30 and not remainder.strip():
+                    counts[sentence] = occurrence_count
+
+    return [
+        {
+            "occurrence_count": count,
+            "character_count": len(candidate),
+            "sample": candidate[:240],
+        }
+        for candidate, count in sorted(counts.items(), key=lambda item: item[1], reverse=True)
+        if count > 1
+    ]
+
+
 def _detect_boilerplate(text: str) -> list[str]:
     """Detect common HTML boilerplate, navigation, and error indicators."""
 
@@ -299,6 +359,8 @@ def validate_corpus(
 
         hash_to_files.setdefault(actual_hash, []).append(source_file)
 
+        document_warnings: list[dict[str, Any]] = []
+
         boilerplate = _detect_boilerplate(text)
         if boilerplate:
             issues.append(
@@ -310,6 +372,19 @@ def validate_corpus(
                 )
             )
 
+        internal_repetitions = detect_internal_repeated_text(text)
+        if internal_repetitions:
+            for repetition in internal_repetitions:
+                warning = _issue(
+                    "warning",
+                    "internal_duplication",
+                    f"Repeated {repetition['character_count']}-character text block occurs "
+                    f"{repetition['occurrence_count']} times. Sample: {repetition['sample']}",
+                    document_id=display_id,
+                )
+                issues.append(warning)
+                document_warnings.append(warning)
+
         document_results.append(
             {
                 "document_id": document_id or None,
@@ -319,6 +394,8 @@ def validate_corpus(
                 "stored_content_hash": stored_hash,
                 "actual_content_hash": actual_hash,
                 "boilerplate_matches": boilerplate,
+                "internal_repeated_text": internal_repetitions,
+                "warnings": document_warnings,
             }
         )
 

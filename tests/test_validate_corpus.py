@@ -4,7 +4,12 @@ import hashlib
 import json
 from pathlib import Path
 
-from src.validate_corpus import calculate_metrics, estimate_token_count, validate_corpus
+from src.validate_corpus import (
+    calculate_metrics,
+    detect_internal_repeated_text,
+    estimate_token_count,
+    validate_corpus,
+)
 
 
 def make_document(document_id: str, text: str) -> dict[str, object]:
@@ -145,3 +150,67 @@ def test_boilerplate_and_error_messages_are_warnings(tmp_path: Path) -> None:
     codes = {issue["code"] for issue in report["issues"]}
     assert "potential_boilerplate" in codes
     assert report["critical_failures"] is False
+
+
+def test_internal_duplication_warning(tmp_path: Path) -> None:
+    processed_dir = tmp_path / "processed"
+    processed_dir.mkdir()
+    report_path = tmp_path / "corpus_report.json"
+    registry_path = tmp_path / "sources.json"
+
+    text = "Yellowstone is a national park. " * 10
+    (processed_dir / "one.json").write_text(
+        json.dumps(make_document("one", text)), encoding="utf-8"
+    )
+    write_registry(registry_path, ["one"])
+
+    report = validate_corpus(processed_dir, registry_path, report_path)
+
+    assert report["critical_failures"] is False
+    assert report["summary"]["processed_document_count"] == 1
+    assert report["documents"][0]["actual_content_hash"] == hashlib.sha256(text.encode("utf-8")).hexdigest()
+    assert report["documents"][0]["warnings"] is not None
+    assert "internal_duplication" in {issue["code"] for issue in report["issues"]}
+    assert report_path.is_file()
+
+
+def test_internal_repeated_text_detection_uses_long_exact_blocks() -> None:
+    repeated = (
+        "Commercial tour groups are prohibited from conducting tour activities in or "
+        "from entering areas that could be considered residential in nature to include "
+        "administrative areas, service areas, employee housing areas, and campgrounds."
+    )
+
+    text = f"## General park usage\n\n{repeated}\n\n{repeated}"
+    repetitions = detect_internal_repeated_text(text)
+
+    assert len(repetitions) == 1
+    assert repetitions[0]["occurrence_count"] == 2
+    assert "Groups" not in repetitions[0]["sample"]
+
+
+def test_internal_duplicate_detection_ignores_headings_and_short_repetition() -> None:
+    text = "## Safety\n\n- Check weather.\n\n## Safety\n\n- Check weather."
+
+    assert detect_internal_repeated_text(text) == []
+
+
+def test_internal_repetition_is_a_warning_in_corpus_report(tmp_path: Path) -> None:
+    processed_dir = tmp_path / "processed"
+    processed_dir.mkdir()
+    report_path = tmp_path / "corpus_report.json"
+    registry_path = tmp_path / "sources.json"
+
+    repeated = "The National Park Service requires visitors to follow posted rules and restrictions." * 3
+    text = f"## Policies\n\n{repeated}\n\n## General usage\n\n{repeated}"
+    (processed_dir / "one.json").write_text(
+        json.dumps(make_document("one", text)), encoding="utf-8"
+    )
+    write_registry(registry_path, ["one"])
+
+    report = validate_corpus(processed_dir, registry_path, report_path)
+
+    assert "internal_duplication" in {issue["code"] for issue in report["issues"]}
+    assert report["critical_failures"] is False
+    assert report["documents"][0]["internal_repeated_text"]
+    assert report["documents"][0]["warnings"] is not None

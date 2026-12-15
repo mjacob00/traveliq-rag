@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import requests
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, NavigableString, Tag
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -180,7 +180,14 @@ def _find_main_content(soup: BeautifulSoup) -> Tag:
 
 
 def extract_article(html: str) -> tuple[str, str]:
-    """Extract a document title and cleaned article text from HTML."""
+    """Extract article content once in DOM document order.
+
+    Container nodes are traversed structurally instead of calling ``get_text``
+    on every ancestor and descendant. In particular, a list item is emitted only
+    from its direct text and inline children; nested lists are traversed as
+    separate nodes. This prevents an ancestor ``<li>`` from repeating its
+    descendants and preserves legitimate repeated text in the source.
+    """
 
     soup = BeautifulSoup(html, "html.parser")
 
@@ -194,28 +201,79 @@ def extract_article(html: str) -> tuple[str, str]:
     _remove_noise(soup)
     content_root = _find_main_content(soup)
 
+    def clean_text(value: str) -> str:
+        return re.sub(r"\s+", " ", value).strip()
+
+    def direct_li_text(element: Tag) -> str:
+        """Read an LI's direct text and inline children, excluding nested blocks."""
+        pieces: list[str] = []
+        for child in element.children:
+            if isinstance(child, NavigableString):
+                pieces.append(str(child))
+            elif isinstance(child, Tag):
+                if child.name in {"ul", "ol", "table", "div", "section", "article", "p", "li"}:
+                    continue
+                if child.name == "br":
+                    pieces.append(" ")
+                else:
+                    pieces.append(child.get_text(" ", strip=True))
+        return clean_text(" ".join(pieces))
+
+    def table_text(table: Tag) -> list[str]:
+        rows: list[str] = []
+        for row in table.find_all("tr", recursive=True):
+            cells: list[str] = []
+            for cell in row.find_all(["th", "td"], recursive=False):
+                text = clean_text(cell.get_text(" ", strip=True))
+                if text:
+                    cells.append(text)
+            if cells:
+                rows.append("| " + " | ".join(cells) + " |")
+        return rows
+
     parts: list[str] = []
-    seen: set[str] = set()
-    for element in content_root.find_all(["h1", "h2", "h3", "h4", "h5", "h6", "p", "li"]):
-        if not isinstance(element, Tag):
-            continue
 
-        text = element.get_text(" ", strip=True)
-        text = re.sub(r"\s+", " ", text).strip()
-        if not text or text in seen:
-            continue
+    def walk(node: Tag) -> None:
+        if node.name in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            text = clean_text(node.get_text(" ", strip=True))
+            if len(text) >= 2:
+                level = int(node.name[1])
+                parts.append(f"\n{'#' * level} {text}\n")
+            return
 
-        if len(text) < 2:
-            continue
+        if node.name == "p":
+            text = clean_text(node.get_text(" ", strip=True))
+            if len(text) >= 2:
+                parts.append(text)
+            return
 
-        if element.name and element.name.startswith("h"):
-            parts.append(f"\n## {text}\n")
-        elif element.name == "li":
-            parts.append(f"- {text}")
-        else:
-            parts.append(text)
+        if node.name == "li":
+            text = direct_li_text(node)
+            if len(text) >= 2:
+                parts.append(f"- {text}")
+            for nested in node.find_all(["ul", "ol", "table"], recursive=False):
+                walk(nested)
+            return
 
-        seen.add(text)
+        if node.name == "table":
+            parts.extend(table_text(node))
+            return
+
+        if node.name in {"ul", "ol"}:
+            for child in node.children:
+                if isinstance(child, Tag) and child.name == "li":
+                    walk(child)
+            return
+
+        for child in node.children:
+            if isinstance(child, NavigableString):
+                text = clean_text(str(child))
+                if text:
+                    parts.append(text)
+            elif isinstance(child, Tag):
+                walk(child)
+
+    walk(content_root)
 
     extracted = "\n\n".join(parts)
     extracted = re.sub(r"\n{3,}", "\n\n", extracted).strip()

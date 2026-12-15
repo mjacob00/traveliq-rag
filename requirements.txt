@@ -1,4 +1,6 @@
 langchain-core
+langchain-text-splitters
+transformers
 beautifulsoup4
 requests
 pypdf

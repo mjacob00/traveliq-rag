@@ -290,3 +290,64 @@ def test_reprocess_local_preserves_metadata_and_recalculates_hash(
     assert record["content_hash"] == __import__("hashlib").sha256(record["text"].encode("utf-8")).hexdigest()
     assert "Stay Connected" not in record["text"]
     assert "Site Index" not in record["text"]
+
+
+def test_nested_article_div_section_and_list_are_extracted_once() -> None:
+    html = """
+    <html><body><article id="main">
+      <section><h2>Rules</h2><div><p>Each meaningful paragraph is emitted once.</p>
+        <ul>
+          <li>Commercial tour fee
+            <ul>
+              <li>Road-based tours are limited.</li>
+              <li>Groups are prohibited from conducting tour activities in restricted areas.</li>
+            </ul>
+          </li>
+        </ul>
+      </div></section>
+    </article></body></html>
+    """
+
+    _, text = ingestion.extract_article(html)
+
+    assert text.count("Commercial tour fee") == 1
+    assert text.count("Road-based tours are limited") == 1
+    assert text.count("Groups are prohibited from conducting tour activities") == 1
+    assert "## Rules" in text
+    assert "- Commercial tour fee" in text
+    assert "- Road-based tours are limited" in text
+
+
+def test_heading_list_and_table_preservation() -> None:
+    html = """
+    <html><body><main>
+      <h1>Policies</h1><h2>Overview</h2><h3>Details</h3>
+      <p>Policy paragraph.</p>
+      <ol><li>First rule</li><li>Second rule</li></ol>
+      <table><tr><th>Name</th><th>Limit</th></tr>
+        <tr><td>Vehicle</td><td>40 feet</td></tr></table>
+    </main></body></html>
+    """
+
+    _, text = ingestion.extract_article(html)
+
+    assert "# Policies" in text
+    assert "## Overview" in text
+    assert "### Details" in text
+    assert "- First rule" in text
+    assert "- Second rule" in text
+    assert "| Name | Limit |" in text
+    assert "| Vehicle | 40 feet |" in text
+
+
+def test_legitimate_repeated_source_paragraph_is_preserved() -> None:
+    html = """
+    <html><body><main><h1>Repeated Notices</h1>
+      <p>Carry bear spray and store food properly in Yellowstone backcountry areas.</p>
+      <p>Carry bear spray and store food properly in Yellowstone backcountry areas.</p>
+    </main></body></html>
+    """
+
+    _, text = ingestion.extract_article(html)
+
+    assert text.count("Carry bear spray") == 2

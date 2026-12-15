@@ -1,14 +1,14 @@
-# Environment variables and secrets
+# Secrets
 .env
 .env.*
 .env-backup
 !.env.example
 
-# Python virtual environments
+# Virtual environments
 .venv/
 .venv-backup/
 
-# Python generated files
+# Python artifacts
 __pycache__/
 *.pyc
 
@@ -18,15 +18,16 @@ __pycache__/
 .coverage.*
 htmlcov/
 
-# macOS
-.DS_Store
-
-# Generated datasets
+# Generated RAG artifacts
 data/raw/*
 data/processed/*
 data/chunks/*
 data/vector_store/*
+data/corpus_report.json
 data/failed_sources.json
 
 # Preserve directory placeholders
 !**/.gitkeep
+
+# macOS
+.DS_Store

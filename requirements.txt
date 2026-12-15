@@ -1,0 +1,6 @@
+langchain-core
+beautifulsoup4
+requests
+pypdf
+python-dotenv
+pytest

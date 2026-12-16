@@ -23,8 +23,17 @@ data/raw/*
 data/processed/*
 data/chunks/*
 data/vector_store/*
+data/embeddings/*
 data/corpus_report.json
 data/failed_sources.json
+
+# Downloaded model weights and caches
+.cache/huggingface/
+data/model_cache/
+models/
+*.safetensors
+pytorch_model*.bin
+tf_model.h5
 
 # Preserve directory placeholders
 !**/.gitkeep

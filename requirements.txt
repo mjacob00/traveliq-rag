@@ -1,5 +1,8 @@
 langchain-core
 langchain-text-splitters
+numpy
+sentence-transformers
+torch
 transformers
 beautifulsoup4
 requests

@@ -6,13 +6,14 @@ import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import chromadb
 import numpy as np
 import pytest
 
-from src import vector_store
+from src import embeddings, vector_store
 
 
 MODEL_NAME = "test/synthetic-model"
@@ -427,6 +428,39 @@ def test_incompatible_query_model_and_revision_are_rejected(tmp_path: Path) -> N
 	with pytest.raises(vector_store.IncompatibleIndexError, match="revision"):
 		store.similarity_search(
 			query, top_k=1, where=None, model_name=MODEL_NAME, model_revision="other-revision"
+		)
+
+
+def test_query_identity_from_provider_rejects_resolved_revision_mismatch(
+	tmp_path: Path,
+) -> None:
+	artifacts = make_artifacts()
+	store = vector_store.ChromaVectorStore(tmp_path / "index", strategy="recursive")
+	store.index(artifacts)
+
+	class IdentityModel:
+		tokenizer = SimpleNamespace(init_kwargs={})
+		max_seq_length = 512
+		_commit_hash = "different-resolved-revision"
+
+		def get_embedding_dimension(self) -> int:
+			return 4
+
+	provider = embeddings.SentenceTransformerEmbeddingProvider(
+		MODEL_NAME,
+		revision=MODEL_REVISION,
+		device="cpu",
+		model=IdentityModel(),
+	)
+	identity = provider.identity
+
+	with pytest.raises(vector_store.IncompatibleIndexError, match="revision"):
+		store.similarity_search(
+			artifacts.vectors[0],
+			top_k=1,
+			where=None,
+			model_name=identity.model_name,
+			model_revision=identity.model_revision,
 		)
 
 

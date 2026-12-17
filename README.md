@@ -2,8 +2,9 @@
 
 TravelIQ is a local-first retrieval-augmented generation project grounded in
 official Yellowstone National Park documentation. Processing is separated into
-offline ingestion, chunking, and embedding phases; online retrieval and
-generation are intentionally not part of the current implementation.
+offline ingestion, chunking, and embedding phases. Semantic retrieval is
+available over the active local vector collection; answer generation remains
+out of scope.
 
 ## Current milestones
 
@@ -13,6 +14,8 @@ generation are intentionally not part of the current implementation.
 - Phase 3.2: create validated local embeddings and provenance manifests.
 - Phase 3.3: persist precomputed vectors in versioned local ChromaDB
 	collections and expose a provider-neutral retrieval contract.
+- Phase 3.4: provide provider-neutral semantic retrieval orchestration and a
+	read-only CLI over active collections.
 
 ## Environment
 
@@ -57,6 +60,27 @@ retained for recovery. A machine-readable run report is written under
 `data/vector_store/`. See [docs/vector_store_strategy.md](docs/vector_store_strategy.md)
 for the collection lifecycle, validation guarantees, experiment observations,
 and future portability considerations.
+
+## Semantic retrieval
+
+Search the active collection using the validated artifacts' immutable model
+revision. The CLI is read-only and does not create or rebuild collections:
+
+```text
+python -m src.retriever --query "Where can I take my dog in Yellowstone?"
+python -m src.retriever --query "What should I do if I encounter a bison?" --strategy recursive --top-k 5 --device auto
+python -m src.retriever --query "Winter road conditions" --where-json '{"category":"planning"}' --json
+```
+
+`--strategy` supports `fixed`, `recursive`, `section_aware`, and
+`section_aware_v2`. `--top-k` defaults to 5 and is capped at 50. Metadata
+filters are supplied with `--where-json`; `--device` accepts `auto`, `cpu`, or
+`mps`, and `--db-path` selects the local index directory. `--json` writes
+machine-readable response data to stdout while diagnostics go to stderr.
+Dense retrieval returns ranked evidence candidates; it does not determine
+whether the evidence is sufficient to answer a question. See
+[docs/retrieval_strategy.md](docs/retrieval_strategy.md) for contracts,
+compatibility checks, telemetry, examples, and limitations.
 
 ## Tests
 

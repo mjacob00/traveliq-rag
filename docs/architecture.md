@@ -18,8 +18,9 @@ The embedding provider protocol separates model-backed inference from the
 artifact pipeline, enabling isolated tests and future alternate implementations
 without changing ingestion or chunking. The current embedding implementation
 is local Sentence Transformers/PyTorch. Phase 3.3 adds a persistent local
-ChromaDB index and vector retrieval interface; LangGraph orchestration and LLM
-generation remain out of scope.
+ChromaDB index and vector retrieval interface. Phase 3.4 adds the
+provider-neutral `SemanticRetriever` orchestration and a read-only retrieval
+CLI. LangGraph orchestration and LLM generation remain out of scope.
 
 ## Embedding artifacts
 
@@ -44,9 +45,21 @@ HNSW and are isolated by chunking strategy. Retrieval requires the caller to
 provide a normalized float32 query vector and matching model name and resolved
 revision.
 
+`src/retriever.py` composes the existing `EmbeddingProvider` and `VectorStore`
+protocols through immutable request, telemetry, and response contracts. The
+retriever validates query text and top-k, resolves the provider's actual
+`EmbeddingIdentity`, checks query-vector dimensionality, and forwards the
+identity and optional metadata filter to vector search. The CLI loads validated
+artifacts and requires the provider identity to match their model, resolved
+revision, and dimension before retrieval. See
+[docs/retrieval_strategy.md](retrieval_strategy.md) for contracts and usage.
+
 New collection versions are fully populated and checked against their source
 text, metadata, vector values, model identity, and expected count before the
 active registry is atomically updated. The previous active collection remains
-available if preparation fails. See
+available if preparation fails. Retrieval only reads the registered active
+collection; it does not create or rebuild indexes. Dense nearest-neighbor
+results are evidence candidates, not a determination that evidence is
+sufficient to answer a question. See
 [docs/vector_store_strategy.md](vector_store_strategy.md) for lifecycle and
 operational details.

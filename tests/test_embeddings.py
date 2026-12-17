@@ -30,11 +30,17 @@ class FakeTokenizer:
 class FakeModel:
 	"""Deterministic model double with configurable invalid output modes."""
 
-	def __init__(self, dimension: int = 4, mode: str = "valid") -> None:
+	def __init__(
+		self,
+		dimension: int = 4,
+		mode: str = "valid",
+		resolved_revision: str | None = "resolved-test-commit",
+	) -> None:
 		self.tokenizer = FakeTokenizer()
 		self.max_seq_length = 512
 		self.dimension = dimension
 		self.mode = mode
+		self._commit_hash = resolved_revision
 		self.inputs: list[str] = []
 		self.encode_calls = 0
 
@@ -116,6 +122,49 @@ def test_provider_loads_model_once_and_uses_actual_dimension() -> None:
 	assert first.shape == (1, 4)
 	assert second.shape == (4,)
 	assert provider.embedding_dimension == 4
+	assert provider.identity == embeddings.EmbeddingIdentity(
+		model_name="test/model", model_revision="resolved-test-commit", dimension=4
+	)
+
+
+def test_identity_loads_model_lazily_and_uses_resolved_revision() -> None:
+	model = FakeModel(dimension=6, resolved_revision="actual-commit-456")
+	loads: list[str] = []
+
+	def loader(name: str, **kwargs: object) -> FakeModel:
+		loads.append(name)
+		return model
+
+	provider = embeddings.SentenceTransformerEmbeddingProvider(
+		"test/model", revision="requested-tag", device="cpu", model_loader=loader
+	)
+	assert loads == []
+
+	identity = provider.identity
+
+	assert identity == embeddings.EmbeddingIdentity(
+		model_name="test/model", model_revision="actual-commit-456", dimension=6
+	)
+	assert loads == ["test/model"]
+	assert provider.identity is not identity
+	assert loads == ["test/model"]
+
+
+def test_identity_fails_when_resolved_revision_is_unavailable(
+	monkeypatch: pytest.MonkeyPatch,
+) -> None:
+	monkeypatch.setattr(
+		embeddings.SentenceTransformerEmbeddingProvider,
+		"_resolve_model_revision",
+		staticmethod(lambda model, model_name, revision: None),
+	)
+	provider = embeddings.SentenceTransformerEmbeddingProvider(
+		"test/model", revision="requested-tag", device="cpu", model=FakeModel()
+	)
+
+	with pytest.raises(embeddings.EmbeddingError, match="immutable revision"):
+		_ = provider.identity
+	assert provider.resolved_revision is None
 
 
 def test_documents_use_text_as_given_and_query_instruction_only() -> None:

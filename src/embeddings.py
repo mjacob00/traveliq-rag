@@ -32,8 +32,28 @@ EXPECTED_BGE_DIMENSION = 384
 STRATEGIES = ("fixed", "recursive", "section_aware", "section_aware_v2")
 
 
+@dataclass(frozen=True, slots=True)
+class EmbeddingIdentity:
+	"""Immutable identity of the model that produced embedding vectors."""
+
+	model_name: str
+	model_revision: str
+	dimension: int
+
+	def __post_init__(self) -> None:
+		if not isinstance(self.model_name, str) or not self.model_name.strip():
+			raise ValueError("model_name must not be empty")
+		if not isinstance(self.model_revision, str) or not self.model_revision.strip():
+			raise ValueError("model_revision must be a resolved immutable revision")
+		if isinstance(self.dimension, bool) or not isinstance(self.dimension, int) or self.dimension < 1:
+			raise ValueError("dimension must be greater than zero")
+
+
 class EmbeddingProvider(Protocol):
 	"""Minimal provider API consumed by the indexing and query pipelines."""
+
+	@property
+	def identity(self) -> EmbeddingIdentity: ...
 
 	@property
 	def embedding_dimension(self) -> int: ...
@@ -234,6 +254,24 @@ class SentenceTransformerEmbeddingProvider:
 			self._load_model()
 		assert self._embedding_dimension is not None
 		return self._embedding_dimension
+
+	@property
+	def identity(self) -> EmbeddingIdentity:
+		"""Return the loaded model identity with its resolved immutable revision."""
+
+		self._load_model()
+		if self.resolved_revision is None:
+			raise EmbeddingError(
+				f"Unable to establish an immutable revision for embedding model "
+				f"{self.model_name!r}; model metadata or a local Hub snapshot did not "
+				"provide a resolved commit revision"
+			)
+		assert self._embedding_dimension is not None
+		return EmbeddingIdentity(
+			model_name=self.model_name,
+			model_revision=self.resolved_revision,
+			dimension=self._embedding_dimension,
+		)
 
 	def _validate_texts(self, texts: Sequence[str], *, is_query: bool) -> list[str]:
 		"""Reject blank or over-limit exact inputs before model inference."""

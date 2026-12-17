@@ -1,0 +1,198 @@
+
+========================================
+QUESTION: What should I know before visiting Old Faithful?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6514.17it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 6485.08it/s]
+Answer:
+Before visiting Old Faithful, keep these points in mind:
+
+- **Stay on boardwalks and trails.** Thin ground in thermal areas can give way, and hot springs can cause severe or fatal injuries. [1]
+- **If you’re visiting in winter, prepare for ice and cold.** Wear traction aids and suitable clothing; temperatures can be below zero, and many facilities are closed. Check current conditions and seasonal operating dates before you go. [1]
+- **Expect wildlife.** Bison, coyotes, and ravens live in the area year-round, and bears are also seen. Give animals the right of way and don’t approach or feed them. [1][3]
+- **Consider stopping at the Old Faithful Visitor Education Center** for exhibits, films, and information about the park’s hydrothermal features. [3]
+- **There are other activities nearby.** For example, the Lone Star Geyser trail is described as an easy 4.8-mile round trip; the geyser erupts about every three hours, but that timing is approximate. [4]
+
+I don’t have enough information here to confirm current facility hours, road conditions, or Old Faithful’s next eruption time.
+
+Cited sources:
+[1] Visiting Yellowstone in Winter: https://www.nps.gov/yell/planyourvisit/visiting-yellowstone-in-winter.htm
+[3] Old Faithful: https://www.nps.gov/yell/planyourvisit/exploreoldfaithful.htm
+[4] Old Faithful: https://www.nps.gov/yell/planyourvisit/exploreoldfaithful.htm
+
+Latency: retrieval 7146.29 ms; generation 5351.65 ms; total 12497.95 ms
+
+========================================
+QUESTION: Can I bring my dog on a Yellowstone hiking trail?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8695.17it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 7598.77it/s]
+Answer:
+No, pet dogs are not allowed on Yellowstone hiking trails, even if carried. They’re also prohibited in the backcountry. Trained service animals are an exception and are allowed throughout the park, including trails, but must be leashed. [1][3]
+
+Cited sources:
+[1] Yellowstone Pet Regulations: https://www.nps.gov/yell/planyourvisit/pets.htm
+[3] Yellowstone Accessibility: https://www.nps.gov/yell/planyourvisit/accessibility.htm
+
+Latency: retrieval 6481.05 ms; generation 1050.27 ms; total 7531.32 ms
+
+========================================
+QUESTION: How can a wheelchair user experience Yellowstone?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15364.32it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 16491.37it/s]
+Answer:
+A wheelchair user can experience Yellowstone through accessible viewpoints, boardwalks, visitor centers, facilities, and some trails. Accessibility varies by location, and some routes may require assistance.
+
+- **See scenery and hydrothermal features:** Accessible boardwalks include Two Ribbons Trail and Terrace Spring, though Terrace Spring has a steep section where assistance may be needed. At West Thumb Geyser Basin, the boardwalk offers views of the features, Yellowstone Lake, and the Absaroka Range; the lower loop has grades up to 10 percent and may require assistance. [2][3]
+- **Enjoy waterfalls and rivers:** An accessible route leads from the parking lot to viewpoints of the Upper Falls. There are also accessible viewpoints along the South Rim, and a level boardwalk at the Mount Haynes Overlook leads to the Madison River. [3][4]
+- **Use visitor centers and take programs:** The Albright Visitor Center has an accessible entrance, elevator access to the basement, accessible restrooms, and assistive materials. Programs at the West Yellowstone Visitor Information Center are accessible to wheelchair users; some Madison programs may require assistance. [3][4]
+- **Find accessible services and lodging:** The evidence lists accessible dining, stores, restrooms, and lodging in the Lake area, as well as reservable accessible campsites at Bridge Bay and Madison. [2][4]
+- **Ask about wheelchair options:** At Mammoth, wheelchairs are available to borrow at the visitor center while in the area; the clinic rents them, and the hotel lends them to its guests. At Fishing Bridge Visitor Center, a beach wheelchair is available during opening hours—ask a ranger about availability. [2][3]
+- **Consider specific trails:** Lone Star Geyser Trail and Natural Bridge Trail are identified as wheelchair-accessible. Some other routes, such as those to Goose Lake or Ice Lake campsites, may require assistance. [1]
+
+For backcountry travel, wheelchairs are an exception to the general restriction on wheeled devices; a permit is required for overnight stays. [1]
+
+Cited sources:
+[2] Yellowstone Accessibility: https://www.nps.gov/yell/planyourvisit/accessibility.htm
+[3] Yellowstone Accessibility: https://www.nps.gov/yell/planyourvisit/accessibility.htm
+[4] Yellowstone Accessibility: https://www.nps.gov/yell/planyourvisit/accessibility.htm
+[1] Yellowstone Accessibility: https://www.nps.gov/yell/planyourvisit/accessibility.htm
+
+Latency: retrieval 5586.53 ms; generation 4623.72 ms; total 10210.25 ms
+
+========================================
+QUESTION: What precautions should I take near hot springs?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7238.14it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 5089.65it/s]
+Answer:
+- Stay on designated boardwalks and trails; thin ground in thermal areas can give way, and falls into hot springs can cause severe or fatal burns. [3]
+- Never swim or bathe in hot springs; it is prohibited. [1]
+- In winter, use traction aids and move carefully on snowy or icy boardwalks. [3]
+- If you begin to feel sick in a geyser basin, leave the area immediately because toxic gases may build up. [1]
+- Pets are not allowed in thermal areas or on boardwalks. Trained service animals are allowed, but must be leashed; never let them enter or drink from thermal features. [1][4]
+
+Cited sources:
+[3] Visiting Yellowstone in Winter: https://www.nps.gov/yell/planyourvisit/visiting-yellowstone-in-winter.htm
+[1] Yellowstone Park Safety: https://www.nps.gov/yell/planyourvisit/safety.htm
+[4] Yellowstone Accessibility: https://www.nps.gov/yell/planyourvisit/accessibility.htm
+
+Latency: retrieval 5958.59 ms; generation 2409.61 ms; total 8368.20 ms
+
+========================================
+QUESTION: Can I approach a bison if it appears calm?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15010.91it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 7558.99it/s]
+Answer:
+No. Even if a bison appears calm, keep at least 25 yards (23 meters) away and never approach it. Bison may seem tranquil but are dangerous. [1][2]
+
+Cited sources:
+[1] Yellowstone Park Safety: https://www.nps.gov/yell/planyourvisit/safety.htm
+[2] Yellowstone Park Safety: https://www.nps.gov/yell/planyourvisit/safety.htm
+
+Latency: retrieval 5515.48 ms; generation 1091.77 ms; total 6607.25 ms
+
+========================================
+QUESTION: What should I know about driving in Yellowstone during winter?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 12780.27it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 16873.64it/s]
+Answer:
+Winter driving in Yellowstone can be hazardous and help may be far away. Watch for black ice, snow-packed roads, and whiteouts; allow extra time because poor conditions can make drives much longer. [1]
+
+Before leaving, check the road-status map—most roads are closed in winter—and use only plowed pullouts. Equip your vehicle with snow tires, a flashlight and extra batteries, a first-aid kit, a blanket or sleeping bag, booster cables, maps, and a shovel. [1]
+
+Cited sources:
+[1] Yellowstone Winter Safety: https://www.nps.gov/yell/planyourvisit/winter-safety.htm?pubDate=20251216
+
+Latency: retrieval 5750.16 ms; generation 1726.85 ms; total 7477.02 ms
+
+========================================
+QUESTION: What are the camping options in Yellowstone during winter?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 16029.08it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 17496.40it/s]
+Answer:
+The evidence supports **winter backcountry camping** as an option. Yellowstone has more than 300 backcountry campsites, though the evidence doesn’t specify which are available in winter. [1][3]
+
+**Undesignated backcountry camping** is permitted in winter with a Yellowstone backcountry use permit. It must be out of sight and at least ¼ mile from roads, developed areas, patrol cabins, thermal areas, and other backcountry campers. [4]
+
+I don’t have enough information to say which developed campgrounds are open during winter.
+
+Cited sources:
+[1] Yellowstone Winter Backcountry Camping: https://www.nps.gov/yell/planyourvisit/winter-backcountry-camping.htm
+[3] Yellowstone Winter Backcountry Camping: https://www.nps.gov/yell/planyourvisit/winter-backcountry-camping.htm
+[4] Yellowstone Laws and Policies: https://www.nps.gov/yell/learn/management/lawsandpolicies.htm
+
+Latency: retrieval 5111.68 ms; generation 2627.27 ms; total 7738.96 ms
+
+========================================
+QUESTION: Can I visit Yellowstone in winter with my dog, and what restrictions apply?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15425.08it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 14811.89it/s]
+Answer:
+Yes, you can visit Yellowstone in winter with your dog, but your activities will be limited. Pets are allowed only in developed areas and must stay within 100 feet of roads, parking areas, and campgrounds. Keep your dog physically controlled at all times—in a vehicle, crate, or on a leash no longer than six feet. Pets cannot be left unattended or tied up. [2]
+
+Dogs are not allowed on boardwalks, hiking trails, in thermal areas, or in the backcountry; carrying them in those places is also prohibited. In winter, pets (except service animals) are also prohibited on trails and unplowed roads, and dog sledding and ski-joring are not allowed. [1][2]
+
+Do not leave your dog in a vehicle for long periods, and make sure its basic needs—including food, water, shade, and ventilation—are met. Yellowstone recommends that someone stay with a pet left in a vehicle. [2]
+
+Cited sources:
+[2] Yellowstone Pet Regulations: https://www.nps.gov/yell/planyourvisit/pets.htm
+[1] Yellowstone Winter Backcountry Camping: https://www.nps.gov/yell/planyourvisit/winter-backcountry-camping.htm
+
+Latency: retrieval 4990.41 ms; generation 1787.91 ms; total 6778.33 ms
+
+========================================
+QUESTION: What is the name of the receptionist working at Old Faithful Inn today?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15695.12it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 17171.00it/s]
+Answer:
+I don’t have enough information to identify who is working as receptionist at Old Faithful Inn today. The supplied sources describe the inn but do not name its receptionist.
+
+Cited sources: none
+
+Latency: retrieval 4988.97 ms; generation 1471.11 ms; total 6460.09 ms
+
+========================================
+QUESTION: What is the current stock price of Tesla?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 13438.52it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 13660.96it/s]
+Answer:
+I don’t have enough information to determine Tesla’s current stock price from the supplied evidence.
+
+Cited sources: none
+
+Latency: retrieval 4981.43 ms; generation 1145.39 ms; total 6126.83 ms
+
+========================================
+QUESTION: How much does it cost to enter Yellowstone with a private vehicle?
+========================================
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 13958.80it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 15138.25it/s]
+Answer:
+A private, non-commercial vehicle with seating for 15 or fewer costs **$35**. The pass covers the vehicle and all passengers for seven consecutive days. [1]
+
+Non-US residents aged 16 or older also pay an additional **$100 per person**, unless admitted with an Annual or America the Beautiful Pass. [1][4]
+
+Cited sources:
+[1] Yellowstone Fees and Passes: https://www.nps.gov/yell/planyourvisit/fees.htm
+[4] Yellowstone Fees and Passes: https://www.nps.gov/yell/planyourvisit/fees.htm
+
+Latency: retrieval 4880.12 ms; generation 1504.55 ms; total 6384.67 ms

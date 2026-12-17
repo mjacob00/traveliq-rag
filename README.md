@@ -4,7 +4,8 @@ TravelIQ is a local-first retrieval-augmented generation project grounded in
 official Yellowstone National Park documentation. Processing is separated into
 offline ingestion, chunking, and embedding phases. Semantic retrieval is
 available over the active local vector collection; answer generation remains
-out of scope.
+available through a minimal end-to-end CLI that grounds answers in retrieved
+evidence and validates source citations.
 
 ## Project progress
 
@@ -24,6 +25,8 @@ out of scope.
 	The current unjudged-corpus default is full-unique-union reranking (10–19
 	candidates in the measured run), provisionally: it remains subject to Phase
 	3.7 relevance evaluation.
+- Phase 4: minimal end-to-end RAG CLI using the validated retrieval and
+  reranking stack with OpenAI Responses API answer generation.
 - **Next: Phase 3.7 — relevance evaluation**, conditional on final checkpoint
 	validation. It requires labeled relevance judgments before formal retrieval
 	quality metrics or quality-improvement claims are reported.
@@ -32,8 +35,8 @@ out of scope.
 
 Use Python 3.12 and install project dependencies from `requirements.txt`.
 Sentence Transformers uses PyTorch; Apple Silicon MPS is selected automatically
-when available, with CPU as the fallback. No API credentials or paid embedding
-service are needed.
+when available, with CPU as the fallback. Retrieval and embedding are local;
+the RAG CLI additionally requires OpenAI API credentials for answer generation.
 
 ## Generate embeddings
 
@@ -158,6 +161,27 @@ rebuild indexes. See [docs/reranking_strategy.md](docs/reranking_strategy.md)
 for revision handling, telemetry, and limitations, and
 [docs/retrieval_integration_report.md](docs/retrieval_integration_report.md)
 for Phase 3.6.7 integration tests and actual-corpus measurements.
+
+## End-to-end RAG CLI
+
+Create a local `.env` from `.env.example` and set `OPENAI_API_KEY`,
+`OPENAI_BASE_URL`, and `OPENAI_MODEL` (the default model is `gpt-6-luna`).
+Keep `.env` private; credentials are not displayed by the CLI. The command
+uses the recursive chunk collection, retrieves 10 semantic and 10 lexical
+candidates, fuses the full unique union with RRF $k=60$, reranks to four
+passages with the pinned cross-encoder, and generates a cited answer from the
+available evidence:
+
+```text
+python -m src.rag --query "Where can I take my dog in Yellowstone?"
+```
+
+The OpenAI Responses API request uses `store=false` and a 60-second timeout.
+The CLI validates every numeric citation against the retrieved passages and
+prints only corresponding source titles and URLs. If retrieval returns no
+usable evidence, it abstains without making an API request. It also reports
+retrieval, generation, and total latency. Optional `--device` accepts `auto`,
+`cpu`, or `mps`; `--db-path` and `--env-file` can override the default paths.
 
 ## Tests
 

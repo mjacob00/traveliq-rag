@@ -2,6 +2,7 @@ langchain-core
 langchain-text-splitters
 chromadb==1.5.9
 numpy
+rank-bm25==0.2.2
 sentence-transformers
 torch
 transformers

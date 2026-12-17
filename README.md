@@ -16,6 +16,8 @@ out of scope.
 	collections and expose a provider-neutral retrieval contract.
 - Phase 3.4: provide provider-neutral semantic retrieval orchestration and a
 	read-only CLI over active collections.
+- Phase 3.5: provide reusable in-memory BM25 lexical retrieval over source
+	chunk text, independent of embeddings and vector indexes.
 
 ## Environment
 
@@ -81,6 +83,24 @@ Dense retrieval returns ranked evidence candidates; it does not determine
 whether the evidence is sufficient to answer a question. See
 [docs/retrieval_strategy.md](docs/retrieval_strategy.md) for contracts,
 compatibility checks, telemetry, examples, and limitations.
+
+## Lexical retrieval
+
+Search source chunks with the reusable in-memory BM25 index; this command does
+not load or modify embeddings or ChromaDB artifacts:
+
+```text
+python -m src.bm25_retriever --query "Dogs leash" --strategy recursive --tokenizer stopwords --top-k 5
+python -m src.bm25_retriever --query "pet rules" --where-json '{"category":"safety"}' --json
+```
+
+The tokenizer may be `baseline`, `stopwords`, or `normalized`; it defaults to
+`stopwords` when `--tokenizer` is omitted. Metadata filters support a
+documented scalar/operator subset, and JSON mode keeps response data on stdout
+and diagnostics on stderr. BM25 scores are lexical ranking values, not
+confidence or cosine similarity. See
+[docs/bm25_strategy.md](docs/bm25_strategy.md) for public interfaces,
+validation, experiment measurements, filter support, limitations, and lifecycle.
 
 ## Tests
 

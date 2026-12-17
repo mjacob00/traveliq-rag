@@ -20,7 +20,11 @@ without changing ingestion or chunking. The current embedding implementation
 is local Sentence Transformers/PyTorch. Phase 3.3 adds a persistent local
 ChromaDB index and vector retrieval interface. Phase 3.4 adds the
 provider-neutral `SemanticRetriever` orchestration and a read-only retrieval
-CLI. LangGraph orchestration and LLM generation remain out of scope.
+CLI. Phase 3.5 adds an independent `BM25Retriever` that tokenizes and indexes
+the original chunk `text` in memory once per instance. It uses no embedding,
+vector-store, or LLM service and writes no artifact. Lexical and semantic
+retrieval remain separate paths; score fusion is not currently implemented.
+LangGraph orchestration and LLM generation remain out of scope.
 
 ## Embedding artifacts
 
@@ -53,6 +57,14 @@ identity and optional metadata filter to vector search. The CLI loads validated
 artifacts and requires the provider identity to match their model, resolved
 revision, and dimension before retrieval. See
 [docs/retrieval_strategy.md](retrieval_strategy.md) for contracts and usage.
+
+`src/bm25_retriever.py` provides immutable lexical result/response contracts,
+corpus validation, explicit metadata filtering, and a read-only JSON-capable
+CLI. A long-lived instance owns a snapshot of source text and a `BM25Okapi`
+index; callers rebuild explicitly when source chunks change. Its BM25 score
+and telemetry are separate from cosine distance/similarity. See
+[docs/bm25_strategy.md](bm25_strategy.md) for tokenizer behavior, measured
+experiments, filters, and lexical limitations.
 
 New collection versions are fully populated and checked against their source
 text, metadata, vector values, model identity, and expected count before the

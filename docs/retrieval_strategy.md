@@ -98,8 +98,9 @@ response JSON on stdout.
 
 ## Limitations
 
-- Retrieval is dense nearest-neighbor search only. There is no lexical/BM25
-  retrieval, hybrid fusion, reranking, or relevance threshold.
+- `SemanticRetriever` performs dense nearest-neighbor search only. The
+  separate `BM25Retriever` provides lexical retrieval; there is not yet
+  hybrid fusion, reranking, or a relevance threshold.
 - Similarity is a cosine similarity derived from the vector store's cosine
   distance, not a probability, confidence, or evidence-sufficiency measure.
 - Metadata filters are constrained by the existing Chroma scalar metadata

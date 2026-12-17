@@ -59,9 +59,11 @@ similarity threshold.
 
 `where` is passed to the existing `VectorStore.similarity_search()` as a
 metadata filter. For example, a caller may select one category with
-`{"category": "safety"}`. Filter syntax and supported operators are delegated
-to the underlying store. Request filters are frozen at construction and
-converted back to ordinary dictionaries/lists for the store call.
+`{"category": "safety"}`. This standalone semantic API retains the
+underlying store's filter behavior. Hybrid requests use the stricter shared
+cross-backend subset documented in
+[docs/hybrid_retrieval_strategy.md](hybrid_retrieval_strategy.md), so a filter
+is validated once before both semantic and BM25 calls.
 
 ## Telemetry
 
@@ -99,8 +101,9 @@ response JSON on stdout.
 ## Limitations
 
 - `SemanticRetriever` performs dense nearest-neighbor search only. The
-  separate `BM25Retriever` provides lexical retrieval; there is not yet
-  hybrid fusion, reranking, or a relevance threshold.
+  separate `BM25Retriever` provides lexical retrieval; `HybridRetriever`
+  composes them using rank-only RRF, but this is not a relevance benchmark,
+  reranker, or calibrated threshold.
 - Similarity is a cosine similarity derived from the vector store's cosine
   distance, not a probability, confidence, or evidence-sufficiency measure.
 - Metadata filters are constrained by the existing Chroma scalar metadata

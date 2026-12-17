@@ -88,13 +88,18 @@ Diagnostic phrase matches changed from 5/5/7 across fixed, recursive, and
 section-aware to 1/1/1. Section-aware no longer emits the 357-token duplicated
 policy passage.
 
-### Validation and tests
+### Validation and tests (historical defect-fix checkpoint)
 
-The final corpus report has 20 processed documents and 20 registered IDs, with
-zero critical failures and zero internal-duplication warnings. The complete
-pytest suite has 39 passing tests, including nested article/div/section/list
+At the time of this ingestion-fix checkpoint, the corpus report had 20
+processed documents and 20 registered IDs, with zero critical failures and
+zero internal-duplication warnings. The then-current pytest suite had 39
+passing tests, including nested article/div/section/list
 coverage, table and heading preservation, legitimate source repetition,
 internal duplication detection, and existing retry/local reprocessing behavior.
+
+This historical test count is not the current project baseline. The later
+Phase 3.6 release-readiness checkpoint reports 331 passing tests; see
+[docs/retrieval_integration_report.md](retrieval_integration_report.md).
 
 ### Remaining concerns
 

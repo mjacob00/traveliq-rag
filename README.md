@@ -6,7 +6,7 @@ offline ingestion, chunking, and embedding phases. Semantic retrieval is
 available over the active local vector collection; answer generation remains
 out of scope.
 
-## Current milestones
+## Project progress
 
 - Phase 1: ingest and validate 20 Yellowstone source documents.
 - Phase 2 (`v0.2.0`): produce fixed, recursive, section-aware, and
@@ -18,6 +18,15 @@ out of scope.
 	read-only CLI over active collections.
 - Phase 3.5: provide reusable in-memory BM25 lexical retrieval over source
 	chunk text, independent of embeddings and vector indexes.
+- **Phase 3.6 — Hybrid Retrieval and Cross-Encoder Reranking: complete.** This
+	phase added weighted RRF over semantic and BM25 retrieval, reusable
+	cross-encoder reranking, and end-to-end offline/corpus integration validation.
+	The current unjudged-corpus default is full-unique-union reranking (10–19
+	candidates in the measured run), provisionally: it remains subject to Phase
+	3.7 relevance evaluation.
+- **Next: Phase 3.7 — relevance evaluation**, conditional on final checkpoint
+	validation. It requires labeled relevance judgments before formal retrieval
+	quality metrics or quality-improvement claims are reported.
 
 ## Environment
 
@@ -31,8 +40,8 @@ service are needed.
 Run from the repository root after chunk JSONL files exist in `data/chunks/`:
 
 ```text
-python -m src.embeddings --strategy recursive --device auto --batch-size 16
-python -m src.embeddings --strategy all --device auto --batch-size 16
+python -m src.embeddings --strategy recursive --revision 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a --device auto --batch-size 16
+python -m src.embeddings --strategy all --revision 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a --device auto --batch-size 16
 ```
 
 Optional arguments include `--model-name`, `--revision`, `--max-input-tokens`,
@@ -66,7 +75,9 @@ and future portability considerations.
 ## Semantic retrieval
 
 Search the active collection using the validated artifacts' immutable model
-revision. The CLI is read-only and does not create or rebuild collections:
+revision (`BAAI/bge-small-en-v1.5` at
+`5c38ec7c405ec4b44b94cc5a9bb96e735b38267a` for the current indexes). The CLI
+is read-only and does not create or rebuild collections:
 
 ```text
 python -m src.retriever --query "Where can I take my dog in Yellowstone?"
@@ -102,10 +113,64 @@ confidence or cosine similarity. See
 [docs/bm25_strategy.md](docs/bm25_strategy.md) for public interfaces,
 validation, experiment measurements, filter support, limitations, and lifecycle.
 
+## Hybrid retrieval
+
+Search the validated active semantic collection and the same source corpus with
+BM25, then fuse their ranked chunk IDs. The command is read-only and requires
+an existing active collection:
+
+```text
+python -m src.hybrid_retriever --query "Where can I take my dog in Yellowstone?" --strategy recursive --top-k 5 --semantic-candidates 10 --lexical-candidates 10 --json
+python -m src.hybrid_retriever --query "What should I do if a bison approaches me?" --where-json '{"category":"safety"}'
+```
+
+Weights, RRF constant, and per-channel candidate budgets are configurable.
+The hybrid CLI uses the BM25 `stopwords` tokenizer and does not expose a
+`--tokenizer` option. Cosine similarity, BM25 score, and RRF score remain
+separate. The observed
+eight-query outcomes are exploratory only; the tiny unjudged sample does not
+establish a relevance improvement. See
+[docs/hybrid_retrieval_strategy.md](docs/hybrid_retrieval_strategy.md) for
+contracts, common filters, provenance safeguards, measurements, and known
+ambiguities.
+
+## Cross-encoder reranking
+
+Rerank the full unique hybrid candidate union or an explicitly limited fused pool
+with the local cross-encoder:
+
+```text
+python -m src.reranker --query "Where can I take my dog in Yellowstone?" --strategy recursive --semantic-candidates 10 --lexical-candidates 10 --model-revision 233902d25c440f23af6f7d6e94d2946bac0bee0a --device auto --json
+python -m src.reranker --query "Winter road conditions" --candidate-limit 10 --top-k 4 --model-revision 233902d25c440f23af6f7d6e94d2946bac0bee0a --device auto --truncation-policy passage-only
+python -m src.reranker --query "Where can I take my dog in Yellowstone?" --strategy recursive --semantic-candidates 10 --lexical-candidates 10 --rrf-k 60 --semantic-weight 1 --lexical-weight 1 --candidate-limit 20 --top-k 4 --model-name cross-encoder/ms-marco-MiniLM-L6-v2 --model-revision 233902d25c440f23af6f7d6e94d2946bac0bee0a --device auto --truncation-policy strict --json
+```
+
+The reranker loads lazily, uses MPS when available or CPU as fallback, and
+preserves the original passage text, provenance, semantic/lexical ranks, cosine
+similarity, BM25 score, and RRF score. Cross-encoder raw logits remain separate
+from calibrated confidence. The verified cross-encoder revision is
+`233902d25c440f23af6f7d6e94d2946bac0bee0a`; the pinned command above uses the
+full unique candidate union (up to 20 for 10+10 channel budgets). Strict
+pair-limit rejection is the default;
+`--truncation-policy passage-only` explicitly permits passage-only truncation.
+The CLI is read-only and validates the existing active collection. It does not
+rebuild indexes. See [docs/reranking_strategy.md](docs/reranking_strategy.md)
+for revision handling, telemetry, and limitations, and
+[docs/retrieval_integration_report.md](docs/retrieval_integration_report.md)
+for Phase 3.6.7 integration tests and actual-corpus measurements.
+
 ## Tests
 
-Run the unit and regression suite with `pytest`. Vector-store tests use
-temporary databases and synthetic vectors; they do not download models or
-access paid services. Embedding unit tests use fake tokenizers/models and do
-not download or load a real model. Real-model integration checks remain
-optional.
+Run the unit and regression suite with `pytest`. The final Phase 3.6 baseline
+is 331 passing tests at 87% overall coverage (95% hybrid retrieval, 91%
+reranker); 31 ChromaDB legacy embedding-function configuration deprecation
+warnings remain non-blocking. The full-union versus first-10 warm end-to-end
+medians were 131.034 ms versus 88.678 ms (p95 154.970 ms versus 95.500 ms) on
+Apple MPS, across 24 measured executions. These are machine-specific
+integration measurements, not latency SLAs or formal relevance metrics. See
+[docs/retrieval_integration_report.md](docs/retrieval_integration_report.md).
+
+Vector-store tests use temporary databases and synthetic vectors; they do not
+download models or access paid services. Embedding unit tests use fake
+tokenizers/models and do not download or load a real model. Real-model
+integration checks are separate from the offline regression suite.

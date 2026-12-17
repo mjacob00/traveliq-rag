@@ -2,15 +2,16 @@
 
 ## Phase 3.2 scope
 
-Embedding generation is an offline indexing step between the existing chunk
-JSONL artifacts and a future retrieval store. It does not modify ingestion or
-chunking, introduce a vector database, or call a hosted/paid embedding API. The
-input remains each chunk's `embedding_text`, preserving the heading context
-created by the chunker.
+At Phase 3.2, embedding generation was an offline step between chunk JSONL and
+the then-future retrieval store. The later Phase 3.3 added persistent ChromaDB
+collections; embedding generation itself remains offline and does not modify
+ingestion/chunking or call a hosted/paid embedding API. The input remains each
+chunk's `embedding_text`, preserving heading context created by the chunker.
 
 ## Model selection
 
-TravelIQ uses `BAAI/bge-small-en-v1.5` for this prototype. It is a compact,
+TravelIQ uses `BAAI/bge-small-en-v1.5`, pinned for the validated active indexes
+to immutable revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`. It is a compact,
 English sentence-embedding model with a 384-dimensional output; the measured
 local environment provides normalized float32 vectors on both CPU and Apple
 MPS. The model's query instruction is applied only to query inputs:
@@ -124,8 +125,8 @@ manifests; it does not add a vector database or retrieval service.
 Run one strategy or all strategies from the repository root:
 
 ```text
-python -m src.embeddings --strategy recursive --device auto --batch-size 16
-python -m src.embeddings --strategy all --device auto --batch-size 16
+python -m src.embeddings --strategy recursive --revision 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a --device auto --batch-size 16
+python -m src.embeddings --strategy all --revision 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a --device auto --batch-size 16
 ```
 
 For each selected strategy, the pipeline writes `<strategy>.npy` and

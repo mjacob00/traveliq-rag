@@ -152,10 +152,14 @@ implementation writes no persistent index and never modifies chunk,
 embedding, or vector artifacts. A long-running process should explicitly
 replace the instance when chunk artifacts change.
 
-A future hybrid layer can compose this lexical path with the existing
-`SemanticRetriever` while keeping BM25 scores separate from cosine similarity.
-Any fusion, candidate budgeting, reranking, or evidence sufficiency behavior
-requires its own evaluation and is not included in Phase 3.5.
+Phase 3.6.4 composes this lexical path with the existing `SemanticRetriever`
+using configurable weighted reciprocal-rank fusion. BM25 scores remain
+separate from cosine similarity and RRF scores. The hybrid layer defines a
+stricter common metadata-filter subset without changing this standalone
+retriever's legacy filter behavior. Candidate budgets and ranking outputs do
+not establish evidence sufficiency; the current unjudged exploratory queries
+are not a relevance evaluation. See
+[docs/hybrid_retrieval_strategy.md](hybrid_retrieval_strategy.md).
 
 ## Read-only CLI
 

@@ -16,9 +16,10 @@ stages:
 
 The embedding provider protocol separates model-backed inference from the
 artifact pipeline, enabling isolated tests and future alternate implementations
-without changing ingestion or chunking. The current implementation is local
-Sentence Transformers/PyTorch; there is no vector database, online retrieval,
-LangGraph orchestration, or LLM generation in this phase.
+without changing ingestion or chunking. The current embedding implementation
+is local Sentence Transformers/PyTorch. Phase 3.3 adds a persistent local
+ChromaDB index and vector retrieval interface; LangGraph orchestration and LLM
+generation remain out of scope.
 
 ## Embedding artifacts
 
@@ -32,3 +33,20 @@ reusing embeddings.
 
 See [docs/embedding_strategy.md](embedding_strategy.md) for model selection,
 benchmark measurements, query instructions, validation, and versioning.
+
+## Vector storage and retrieval
+
+`src/vector_store.py` loads and verifies the chunk JSONL, precomputed NumPy
+vectors, row-aligned manifest, and embedding report before indexing. It passes
+the explicit vectors to ChromaDB with `embedding_function=None`; index-time and
+query-time model execution are not delegated to Chroma. Collections use cosine
+HNSW and are isolated by chunking strategy. Retrieval requires the caller to
+provide a normalized float32 query vector and matching model name and resolved
+revision.
+
+New collection versions are fully populated and checked against their source
+text, metadata, vector values, model identity, and expected count before the
+active registry is atomically updated. The previous active collection remains
+available if preparation fails. See
+[docs/vector_store_strategy.md](vector_store_strategy.md) for lifecycle and
+operational details.

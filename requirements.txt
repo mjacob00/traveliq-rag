@@ -1,5 +1,6 @@
 langchain-core
 langchain-text-splitters
+chromadb==1.5.9
 numpy
 sentence-transformers
 torch

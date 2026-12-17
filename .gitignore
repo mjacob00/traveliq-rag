@@ -23,6 +23,7 @@ data/raw/*
 data/processed/*
 data/chunks/*
 data/vector_store/*
+chroma/
 data/embeddings/*
 data/corpus_report.json
 data/failed_sources.json

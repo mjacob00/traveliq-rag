@@ -12,9 +12,13 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from src.llm_provider import OpenAIResponsesClient
+
+if TYPE_CHECKING:
+	from src.embeddings import SentenceTransformerEmbeddingProvider
+	from src.reranker import RerankerConfig, SentenceTransformerCrossEncoderReranker
 
 ABSTENTION = "I don't have enough information in the available Yellowstone sources to answer that."
 CITATION_PATTERN = re.compile(r"\[(\d+)\]")
@@ -156,7 +160,14 @@ def run_rag(
 	)
 
 
-def _retrieve_and_rerank(query: str, *, device: str = "auto", db_path: Path = Path("data/vector_store/index")) -> Sequence[Any]:
+def _retrieve_and_rerank(
+	query: str,
+	*,
+	device: str = "auto",
+	db_path: Path = Path("data/vector_store/index"),
+	embedding_factory: Callable[[str, str, str], SentenceTransformerEmbeddingProvider] | None = None,
+	reranker_factory: Callable[[RerankerConfig], SentenceTransformerCrossEncoderReranker] | None = None,
+) -> Sequence[Any]:
 	"""Build the existing validated hybrid + cross-encoder retrieval stack."""
 	from src.bm25_retriever import BM25Retriever
 	from src.embeddings import EmbeddingIdentity, SentenceTransformerEmbeddingProvider
@@ -202,8 +213,12 @@ def _retrieve_and_rerank(query: str, *, device: str = "auto", db_path: Path = Pa
 		identity = EmbeddingIdentity(
 			artifacts.model_name, artifacts.model_revision, int(artifacts.vectors.shape[1])
 		)
-		embedding = SentenceTransformerEmbeddingProvider(
-			artifacts.model_name, revision=artifacts.model_revision, device=device
+		embedding = (
+			embedding_factory(artifacts.model_name, artifacts.model_revision, device)
+			if embedding_factory is not None
+			else SentenceTransformerEmbeddingProvider(
+				artifacts.model_name, revision=artifacts.model_revision, device=device
+			)
 		)
 		semantic = SemanticRetriever(
 			embedding, store, strategy=strategy,
@@ -229,12 +244,17 @@ def _retrieve_and_rerank(query: str, *, device: str = "auto", db_path: Path = Pa
 			source_chunks=chunks_by_id,
 		)
 		fused = hybrid.retrieve(HybridRetrievalRequest(query, semantic_candidates + lexical_candidates))
-		reranker = SentenceTransformerCrossEncoderReranker(RerankerConfig(
+		reranker_config = RerankerConfig(
 			model_revision="233902d25c440f23af6f7d6e94d2946bac0bee0a",
 			device=device,
 			max_candidates=semantic_candidates + lexical_candidates,
 			top_k=top_k,
-		))
+		)
+		reranker = (
+			reranker_factory(reranker_config)
+			if reranker_factory is not None
+			else SentenceTransformerCrossEncoderReranker(reranker_config)
+		)
 		response = reranker.rerank(RerankerRequest(query, fused.results, top_k=top_k, strategy=strategy))
 		final_stats = store.collection_stats()
 		final_state = tuple(

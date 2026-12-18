@@ -10,4 +10,5 @@ beautifulsoup4
 requests
 pypdf
 python-dotenv
+streamlit==1.68.0
 pytest

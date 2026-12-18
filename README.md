@@ -36,7 +36,25 @@ evidence and validates source citations.
 Use Python 3.12 and install project dependencies from `requirements.txt`.
 Sentence Transformers uses PyTorch; Apple Silicon MPS is selected automatically
 when available, with CPU as the fallback. Retrieval and embedding are local;
-the RAG CLI additionally requires OpenAI API credentials for answer generation.
+the RAG CLI and chat UI additionally require OpenAI API credentials for answer
+generation.
+
+## TravelIQ chat UI
+
+From the repository root, install the dependencies, prepare the existing
+recursive vector index and embedding artifacts as described below, and create
+a private `.env` from `.env.example` with the required OpenAI settings. Then
+launch the app:
+
+```text
+python -m streamlit run app.py
+```
+
+The UI uses the same retrieval configuration and citation validation as the
+CLI. Each question is answered independently; chat history is for display only.
+Models are cached per session and may need to download on first use. Answers
+are based on a snapshot of official NPS documentation, so verify current
+conditions with the National Park Service before visiting.
 
 ## Generate embeddings
 
